@@ -570,7 +570,7 @@
           <div><div style="opacity:0.7;font-size:10px">ERA</div><strong>${s.spanLabel}</strong></div>
           <div style="text-align:right"><div style="opacity:0.7;font-size:10px">ARCHETYPE</div><strong>${escHtml(s.archetype.title)}</strong></div>
         </div>
-        <button class="cta-btn" id="startBtn">Let the Roasting Begin →</button>
+        <button class="cta-btn" id="startBtn">View Your Wrapped →</button>
       </section>
 
       <!-- 2. ENDURANCE -->
@@ -871,7 +871,10 @@
       `• Total billed: ${fmtMoney(s.totalSpend, s.currency)}`
     ].join('\n');
 
-    const done = () => toast('Wrapped summary copied!');
+    const done = () => {
+      if (window.Metrics) window.Metrics.track('summaries_copied');
+      toast('Wrapped summary copied!');
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
     } else {
@@ -908,10 +911,16 @@
   }
 
   // --- Event Wiring ---
-  async function handleFile(promise) {
+  if (window.Metrics) window.Metrics.track('page_views');
+
+  async function handleFile(promise, sourceType) {
     try {
       const stats = await promise;
       $('statusBox').classList.add('hidden');
+      if (window.Metrics) {
+        window.Metrics.track('wraps_created');
+        if (sourceType) window.Metrics.track(sourceType);
+      }
       renderWrapped(stats);
     } catch (err) {
       showError(err && err.message ? err.message : 'Could not read that file. Please try your Hinge .zip export.');
@@ -920,11 +929,11 @@
 
   $('zipInput').addEventListener('change', (e) => {
     const file = e.target.files[0];
-    if (file) handleFile(ingestZip(file));
+    if (file) handleFile(ingestZip(file), 'zip_uploads');
   });
 
   $('folderInput').addEventListener('change', (e) => {
-    if (e.target.files && e.target.files.length) handleFile(ingestFolder(e.target.files));
+    if (e.target.files && e.target.files.length) handleFile(ingestFolder(e.target.files), 'folder_uploads');
   });
 
   const dz = $('dropzone');
@@ -938,10 +947,13 @@
   }));
   dz.addEventListener('drop', (e) => {
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (file) handleFile(ingestZip(file));
+    if (file) handleFile(ingestZip(file), 'zip_uploads');
   });
 
-  $('demoBtn').addEventListener('click', () => renderWrapped(getDemoStats()));
+  $('demoBtn').addEventListener('click', () => {
+    if (window.Metrics) window.Metrics.track('demo_views');
+    renderWrapped(getDemoStats());
+  });
   $('prevBtn').addEventListener('click', () => goTo(state.current - 1));
   $('nextBtn').addEventListener('click', () => goTo(state.current + 1));
   $('desktopPrev').addEventListener('click', () => goTo(state.current - 1));

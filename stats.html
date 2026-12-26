@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Usage Stats — Hinge Wrapped</title>
+  <meta name="description" content="Anonymous aggregate usage statistics for Hinge Wrapped. Zero personal data is collected." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="metrics.js" defer></script>
+  <style>
+    .stats-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px clamp(20px, 5vw, 48px) 56px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stats-hero {
+      padding: 44px 0 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stats-title {
+      margin: 0;
+      font-size: clamp(38px, 6vw, 56px);
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+    }
+
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(10, 7, 16, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .source-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+    .source-dot.live { background: #34d399; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card {
+      padding: 22px 22px 20px;
+      border-radius: 18px;
+      background: rgba(10, 7, 16, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 10px;
+    }
+
+    .metric-value {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .metric-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .privacy-card {
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: rgba(10, 7, 16, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-card h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .privacy-card p {
+      margin: 0;
+      max-width: 600px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      text-decoration: none;
+    }
+    .nav-link:hover { color: #ffffff; }
+
+    .ghost-action {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ghost-action:hover { background: rgba(255, 255, 255, 0.16); }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <main class="stats-shell">
+    <header class="site-nav">
+      <a href="index.html" class="site-brand" style="color:#fff;text-decoration:none;">
+        <span class="site-mark">H</span>
+        <span>Hinge Wrapped</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="nav-link">← Back to app</a>
+      </nav>
+    </header>
+
+    <section class="stats-hero">
+      <div>
+        <p class="eyebrow">Public telemetry</p>
+        <h1 class="stats-title">Usage Stats</h1>
+      </div>
+      <div class="source-pill" id="sourcePill">
+        <span class="source-dot" id="sourceDot"></span>
+        <span id="sourceLabel">Loading…</span>
+      </div>
+    </section>
+
+    <section class="metrics-grid" aria-label="Aggregate usage counts">
+      <article class="metric-card">
+        <div class="metric-label">Page Views</div>
+        <div class="metric-value" id="m-page_views">—</div>
+        <div class="metric-note">Total visits to the app</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-label">Recaps Created</div>
+        <div class="metric-value" id="m-wraps_created">—</div>
+        <div class="metric-note">Real Hinge exports analyzed</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-label">Completion Rate</div>
+        <div class="metric-value" id="m-rate">—</div>
+        <div class="metric-note">Recaps created ÷ page views</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-label">ZIP Uploads</div>
+        <div class="metric-value" id="m-zip_uploads">—</div>
+        <div class="metric-note">Processed selectively in memory</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-label">Folder Uploads</div>
+        <div class="metric-value" id="m-folder_uploads">—</div>
+        <div class="metric-note">Unzipped directory reads</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-label">Demo Previews</div>
+        <div class="metric-value" id="m-demo_views">—</div>
+        <div class="metric-note">Sample data walkthroughs</div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-label">Summaries Copied</div>
+        <div class="metric-value" id="m-summaries_copied">—</div>
+        <div class="metric-note">Shareable text copies</div>
+      </article>
+    </section>
+
+    <section class="privacy-card">
+      <div>
+        <h2>What is logged (and what is not)</h2>
+        <p>
+          Only the anonymous integer counters above are tracked. No names, messages, prompts, photos, IP addresses, cookies, or Hinge file contents ever leave your browser. In default <strong>local</strong> mode, counts stay only in your browser—connect Supabase or CounterAPI in <code>metrics.js</code> to aggregate globally across GitHub Pages visitors.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="ghost-action" id="refreshBtn">Refresh</button>
+        <button type="button" class="ghost-action hidden" id="clearLocalBtn">Reset local counts</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const fmt = (n) => Number(n || 0).toLocaleString();
+
+      async function load() {
+        const res = await window.Metrics.fetchAll();
+        const c = res.counts;
+        document.getElementById('sourceLabel').textContent = res.source;
+        document.getElementById('sourceDot').classList.toggle('live', Boolean(res.live));
+
+        ['page_views', 'wraps_created', 'zip_uploads', 'folder_uploads', 'demo_views', 'summaries_copied'].forEach((k) => {
+          document.getElementById('m-' + k).textContent = fmt(c[k]);
+        });
+
+        const rate = c.page_views > 0 ? Math.min(100, (c.wraps_created / c.page_views) * 100) : 0;
+        document.getElementById('m-rate').textContent = c.page_views > 0 ? `${rate.toFixed(0)}%` : '—';
+
+        document.getElementById('clearLocalBtn').classList.toggle('hidden', window.Metrics.provider !== 'local');
+      }
+
+      document.getElementById('refreshBtn').addEventListener('click', load);
+      document.getElementById('clearLocalBtn').addEventListener('click', () => {
+        window.Metrics.clearLocal();
+        load();
+      });
+
+      load();
+    });
+  </script>
+</body>
+</html>

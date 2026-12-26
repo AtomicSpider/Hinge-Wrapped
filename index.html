@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hinge Wrapped — Private, Client-Side Dating Recap</title>
-  <meta name="description" content="Upload your Hinge data export zip to get a funny, Spotify Wrapped-style recap. 100% client-side — your data never leaves your browser." />
+  <title>Hinge Wrapped — Private, Local Dating Recap</title>
+  <meta name="description" content="Upload your Hinge data export zip to get a private, Wrapped-style recap. Processed locally in your browser." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
@@ -12,49 +12,85 @@
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <script src="metrics.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div class="ambient-bg" id="ambientBg"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
 
-  <!-- UPLOAD SCREEN -->
+  <!-- LANDING / UPLOAD SCREEN -->
   <section class="upload-view" id="uploadView">
-    <div class="upload-card">
-      <div class="badge">🌹 100% Local · Zero Uploads · Open Source</div>
-      <h1>Hinge<br /><span>Wrapped</span></h1>
-      <p class="subtitle">
-        Drop your Hinge data export <strong>.zip</strong> (or unzipped folder) and get a funny, Spotify Wrapped-style recap in seconds.
-      </p>
+    <header class="site-nav">
+      <div class="site-brand">
+        <span class="site-mark">H</span>
+        <span>Hinge Wrapped</span>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:18px;">
+        <span class="site-note">Runs locally in your browser</span>
+        <a href="stats.html" class="site-note" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.32);padding-bottom:1px;">Stats</a>
+      </div>
+    </header>
 
-      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload Hinge data export zip file">
-        <div class="drop-icon">📦</div>
-        <div class="drop-title">Drop your Hinge export <code>.zip</code> here</div>
-        <div class="drop-sub">Images, videos, and audio are skipped automatically — only lightweight CSV logs are read in memory.</div>
-        <div class="drop-actions">
-          <label class="btn btn-primary" for="zipInput">Choose .zip File</label>
-          <input type="file" id="zipInput" accept=".zip,application/zip" hidden />
-          <label class="btn btn-ghost" for="folderInput">Choose Folder</label>
-          <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+    <div class="landing-grid">
+      <div class="landing-copy">
+        <p class="eyebrow">Your dating data, visualized</p>
+        <h1 class="display-title">Hinge<br />Wrapped</h1>
+        <p class="landing-lead">
+          Turn your official Hinge export into a clean, shareable story recap. Every file is parsed in memory—photos, videos, and audio are skipped automatically.
+        </p>
+
+        <div class="privacy-list" aria-label="Privacy guarantees">
+          <div class="privacy-item">
+            <span class="privacy-key">Zero uploads</span>
+            <span class="privacy-val">Your export is parsed strictly in your browser memory—nothing is sent to a server or saved.</span>
+          </div>
+          <div class="privacy-item">
+            <span class="privacy-key">Media skipped</span>
+            <span class="privacy-val">Photos, videos, voice notes, and server logs are never extracted or read.</span>
+          </div>
+          <div class="privacy-item">
+            <span class="privacy-key">Anonymous counts only</span>
+            <span class="privacy-val">We only log aggregate totals (visits, recaps created)—see <a href="stats.html">Stats</a>.</span>
+          </div>
         </div>
       </div>
 
-      <div class="status-box hidden" id="statusBox">
-        <div class="spinner"></div>
-        <div>
-          <div class="status-title" id="statusTitle">Reading archive…</div>
-          <div class="status-sub" id="statusSub">Skipping media files to keep memory tiny.</div>
+      <div class="upload-panel">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload Hinge data export zip file">
+          <div class="drop-glyph" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <h2 class="drop-title">Drop your export zip</h2>
+          <p class="drop-sub">Only lightweight CSV logs are read. Media and server logs are discarded immediately.</p>
+
+          <div class="drop-actions">
+            <label class="btn btn-primary" for="zipInput">Select .zip file</label>
+            <input type="file" id="zipInput" accept=".zip,application/zip" hidden />
+            <label class="btn btn-secondary" for="folderInput">or choose folder</label>
+            <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+          </div>
+        </div>
+
+        <div class="status-box hidden" id="statusBox">
+          <div class="spinner"></div>
+          <div>
+            <div class="status-title" id="statusTitle">Reading archive…</div>
+            <div class="status-sub" id="statusSub">Skipping media files to keep memory tiny.</div>
+          </div>
+        </div>
+
+        <div class="error-box hidden" id="errorBox"></div>
+
+        <div class="panel-footer">
+          <button class="demo-link" id="demoBtn" type="button">Preview with sample data</button>
+          <span class="footer-hint">Settings → Download My Data</span>
         </div>
       </div>
-
-      <div class="error-box hidden" id="errorBox"></div>
-
-      <div class="privacy-row">
-        <span>🔒 Zero servers</span>
-        <span>🧹 Zero storage</span>
-        <span>⚡ No LLM required</span>
-      </div>
-
-      <button class="demo-link" id="demoBtn" type="button">Preview with sample data →</button>
     </div>
   </section>
 
@@ -92,6 +128,6 @@
     </main>
   </div>
 
-  <div id="toast" class="toast">Copied!</div>
+  <div id="toast" class="toast">Copied</div>
 </body>
 </html>
