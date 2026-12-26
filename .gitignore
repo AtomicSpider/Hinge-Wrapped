@@ -1,0 +1,9 @@
+# Never accidentally commit personal data exports
+*.zip
+*.csv
+*.aac
+*.mp4
+*.jpg
+*.jpeg
+*.png
+.DS_Store

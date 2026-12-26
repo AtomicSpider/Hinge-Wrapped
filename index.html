@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hinge Wrapped — Private, Client-Side Dating Recap</title>
+  <meta name="description" content="Upload your Hinge data export zip to get a funny, Spotify Wrapped-style recap. 100% client-side — your data never leaves your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient-bg" id="ambientBg"></div>
+
+  <!-- UPLOAD SCREEN -->
+  <section class="upload-view" id="uploadView">
+    <div class="upload-card">
+      <div class="badge">🌹 100% Local · Zero Uploads · Open Source</div>
+      <h1>Hinge<br /><span>Wrapped</span></h1>
+      <p class="subtitle">
+        Drop your Hinge data export <strong>.zip</strong> (or unzipped folder) and get a funny, Spotify Wrapped-style recap in seconds.
+      </p>
+
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload Hinge data export zip file">
+        <div class="drop-icon">📦</div>
+        <div class="drop-title">Drop your Hinge export <code>.zip</code> here</div>
+        <div class="drop-sub">Images, videos, and audio are skipped automatically — only lightweight CSV logs are read in memory.</div>
+        <div class="drop-actions">
+          <label class="btn btn-primary" for="zipInput">Choose .zip File</label>
+          <input type="file" id="zipInput" accept=".zip,application/zip" hidden />
+          <label class="btn btn-ghost" for="folderInput">Choose Folder</label>
+          <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+        </div>
+      </div>
+
+      <div class="status-box hidden" id="statusBox">
+        <div class="spinner"></div>
+        <div>
+          <div class="status-title" id="statusTitle">Reading archive…</div>
+          <div class="status-sub" id="statusSub">Skipping media files to keep memory tiny.</div>
+        </div>
+      </div>
+
+      <div class="error-box hidden" id="errorBox"></div>
+
+      <div class="privacy-row">
+        <span>🔒 Zero servers</span>
+        <span>🧹 Zero storage</span>
+        <span>⚡ No LLM required</span>
+      </div>
+
+      <button class="demo-link" id="demoBtn" type="button">Preview with sample data →</button>
+    </div>
+  </section>
+
+  <!-- WRAPPED STORY VIEW -->
+  <div class="wrapped-view hidden" id="wrappedView">
+    <button class="side-btn side-prev" id="desktopPrev" aria-label="Previous slide" title="Previous (←)">‹</button>
+    <button class="side-btn side-next" id="desktopNext" aria-label="Next slide" title="Next (→)">›</button>
+
+    <main class="story-frame" id="storyFrame">
+      <header class="story-header">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="header-row">
+          <div class="brand">
+            <span class="brand-dot">H</span>
+            <span class="brand-text">Hinge Wrapped</span>
+            <span class="era-pill" id="eraBadge">—</span>
+          </div>
+          <div class="header-actions">
+            <button id="pauseBtn" class="icon-btn" title="Pause / Play (Space)" aria-label="Pause or play">⏸</button>
+            <button id="resetBtn" class="icon-btn" title="Clear data & start over" aria-label="Clear data and start over">✕</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="tap-zone tap-left" id="tapLeft" aria-label="Previous slide"></div>
+      <div class="tap-zone tap-right" id="tapRight" aria-label="Next slide"></div>
+
+      <div id="slidesContainer"></div>
+
+      <footer class="story-footer">
+        <button id="prevBtn" class="nav-btn">← Back</button>
+        <span class="slide-counter" id="slideCounter">1 / 10</span>
+        <button id="nextBtn" class="nav-btn nav-btn-bright">Next →</button>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">Copied!</div>
+</body>
+</html>
